@@ -1,19 +1,13 @@
 {
-  "generated_at": "2026-11-30T00:00:00+00:00",
+  "generated_at": "2026-12-01T00:00:00+00:00",
   "requested_start_date": "2024-01-01",
   "source_first_date": "2024-07-08",
   "first_observation": "2024-07-08",
-  "latest_date": "2026-11-30",
+  "latest_date": "2026-12-01",
   "latest_occupied_km2": 117266.534,
-  "change_30_days_km2": 113.613,
-  "change_12_months_km2": 1525.058,
+  "change_30_days_km2": 112.76,
+  "change_12_months_km2": 1529.917,
   "monthly": [
-    {
-      "month": "2025-12",
-      "date": "2025-12-31",
-      "occupied_km2": 116203.009,
-      "monthly_change_km2": 461.533
-    },
     {
       "month": "2026-01",
       "date": "2026-01-31",
@@ -79,6 +73,12 @@
       "date": "2026-11-30",
       "occupied_km2": 117266.534,
       "monthly_change_km2": 113.613
+    },
+    {
+      "month": "2026-12",
+      "date": "2026-12-01",
+      "occupied_km2": 117266.534,
+      "monthly_change_km2": 0.0
     }
   ],
   "method": "WGS84 geodesic area; last available observation in each calendar month",
