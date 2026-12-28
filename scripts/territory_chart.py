@@ -15,7 +15,9 @@ import urllib.request
 from bisect import bisect_right
 from collections import OrderedDict
 from datetime import date, datetime, time, timedelta, timezone
+from http.client import IncompleteRead
 from pathlib import Path
+from time import sleep
 from typing import Any, Iterable
 
 from pyproj import Geod
@@ -28,6 +30,8 @@ HTML_PATH = ROOT / "index.html"
 START_DATE = date(2024, 1, 1)
 SOURCE_FIRST_DATE = date(2024, 7, 8)
 REFRESH_DAYS = 7
+RETRY_DELAYS = (5, 10, 20, 40)
+RETRY_HTTP_CODES = {408, 429, 500, 502, 503, 504}
 ARCHIVE_URL = "https://codeload.github.com/cyterat/deepstate-map-data/tar.gz/refs/heads/main"
 DAILY_URL = (
     "https://raw.githubusercontent.com/cyterat/deepstate-map-data/main/data/"
@@ -39,8 +43,21 @@ GEOD = Geod(ellps="WGS84")
 
 def request_bytes(url: str, timeout: int = 90) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read()
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError, IncompleteRead) as error:
+            if isinstance(error, urllib.error.HTTPError):
+                if error.code not in RETRY_HTTP_CODES:
+                    raise
+                error.close()
+            if attempt == len(RETRY_DELAYS):
+                raise
+            delay = RETRY_DELAYS[attempt]
+            print(f"{url}: {error}; retrying in {delay}s (attempt {attempt + 2}/"
+                  f"{len(RETRY_DELAYS) + 1})", flush=True)
+            sleep(delay)
 
 
 def ring_area_m2(ring: list[list[float]]) -> float:
